@@ -1,0 +1,163 @@
+
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web GIS Pelancongan Negeri Perak</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<link rel="stylesheet"
+href="https://cesium.com/downloads/cesiumjs/releases/1.127/Build/Cesium/Widgets/widgets.css">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f5f2;
+}
+
+header {
+  background: #164b3b;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+
+header h1 { margin: 0 0 10px; }
+
+nav {
+  background: #24634d;
+  padding: 12px;
+  text-align: center;
+}
+
+nav button {
+  padding: 10px 22px;
+  margin: 4px;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+main { padding: 18px; }
+
+.info {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
+
+#map2d, #map3d {
+  width: 100%;
+  height: 520px;
+  border-radius: 10px;
+}
+
+#map3d { display: none; }
+
+footer {
+  text-align: center;
+  padding: 15px;
+  background: #164b3b;
+  color: white;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>WEB GIS PELANCONGAN NEGERI PERAK</h1>
+  <p>Portal Pemetaan Digital Destinasi Pelancongan</p>
+</header>
+
+<nav>
+  <button onclick="show2D()">Peta 2D</button>
+  <button onclick="show3D()">Peta 3D</button>
+</nav>
+
+<main>
+  <div class="info">
+    <h2>Selamat Datang ke Negeri Perak</h2>
+    <p>
+      Terokai lokasi pelancongan di Negeri Perak
+      melalui peta digital interaktif.
+    </p>
+    <p><b>Lokasi:</b> Negeri Perak, Malaysia</p>
+  </div>
+
+  <div id="map2d"></div>
+  <div id="map3d"></div>
+</main>
+
+<footer>
+  Web GIS Pelancongan Negeri Perak | Projek FYP
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cesium.com/downloads/cesiumjs/releases/1.127/Build/Cesium/Cesium.js"></script>
+
+<script>
+// PETA 2D MALAYSIA
+const map = L.map('map2d').setView([4.5, 102], 6);
+
+L.tileLayer(
+  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19
+  }
+).addTo(map);
+
+// MARKER NEGERI PERAK
+L.marker([4.5975, 101.0901])
+  .addTo(map)
+  .bindPopup('<b>Ipoh, Perak</b><br>Negeri Perak');
+
+// PETA 3D
+const viewer = new Cesium.Viewer('map3d', {
+  animation: false,
+  timeline: false,
+  baseLayerPicker: false,
+  geocoder: false,
+  homeButton: false,
+  sceneModePicker: false,
+  navigationHelpButton: false,
+  fullscreenButton: false,
+  terrainProvider: new Cesium.EllipsoidTerrainProvider(),
+  imageryProvider: new Cesium.UrlTemplateImageryProvider({
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    maximumLevel: 19,
+    credit: 'OpenStreetMap'
+  })
+});
+
+viewer.camera.flyTo({
+  destination: Cesium.Cartesian3.fromDegrees(
+    102, 4.5, 1800000
+  )
+});
+
+// FUNGSI TUKAR PETA
+function show2D() {
+  document.getElementById('map2d').style.display = 'block';
+  document.getElementById('map3d').style.display = 'none';
+  map.invalidateSize();
+}
+
+function show3D() {
+  document.getElementById('map2d').style.display = 'none';
+  document.getElementById('map3d').style.display = 'block';
+  viewer.resize();
+}
+</script>
+
+</body>
+</html>
